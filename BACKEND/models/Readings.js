@@ -39,6 +39,11 @@ const readingSchema = new mongoose.Schema({
     }
 });
 
+readingSchema.index(
+    { device_id: 1, slotStart: 1 },
+    { unique: true }
+);
+
 const Reading = mongoose.model("Reading", readingSchema);
 
 export default Reading;
