@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
+import readingRoutes from "./routes/readingRoutes.js";
 
 dotenv.config();
 
@@ -13,6 +14,8 @@ app.use(express.json());
 app.get("/", (req, res) => {
     res.send("Solar Power Plant Backend is running");
 });
+
+app.use("/api/readings", readingRoutes);
 
 const PORT = process.env.PORT || 5001;
 const startServer = async () => {
