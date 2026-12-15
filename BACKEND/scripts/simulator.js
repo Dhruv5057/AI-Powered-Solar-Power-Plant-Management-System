@@ -1,4 +1,11 @@
 import { getSlotStart } from "../helpers/timeSlot.js";
+import dotenv from "dotenv";
+import connectDB from "../config/db.js";
+import Reading from "../models/Readings.js";
+
+dotenv.config();
+
+await connectDB();
 
 const generateReading = () => {
      const timestamp = new Date();
