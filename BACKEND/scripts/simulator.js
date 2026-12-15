@@ -23,7 +23,26 @@ const generateReading = () => {
     };
 };
 
-setInterval(() => {
-    const reading = generateReading();
-    console.log(reading);
+setInterval(async () => {
+    try {
+        const reading = generateReading();
+
+        await Reading.findOneAndUpdate(
+            {
+                device_id: reading.device_id,
+                slotStart: reading.slotStart
+            },
+            {
+                $set: reading
+            },
+            {
+                upsert: true
+            }
+        );
+
+        console.log("Reading saved:", reading);
+
+    } catch (error) {
+        console.error("Error saving reading:", error.message);
+    }
 }, 3000);
