@@ -45,3 +45,42 @@ export const getLatestReading = async (req, res) => {
         });
     }
 };
+
+export const getHistoricalReadings = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+        const { from, to } = req.query;
+
+        if (!from || !to) {
+            return res.status(400).json({
+                message: "From and to dates are required"
+            });
+        }
+
+        const startDate = new Date(from);
+        const endDate = new Date(to);
+
+        if (isNaN(startDate.getTime()) ||
+            isNaN(endDate.getTime()) ||
+            startDate >= endDate) {
+            return res.status(400).json({
+                message: "Invalid date range"
+            });
+        }
+
+        const readings = await Reading.find({
+            device_id: deviceId,
+            slotStart: {
+                $gte: startDate,
+                $lt: endDate
+            }
+        }).sort({ slotStart: 1 });
+
+        res.status(200).json(readings);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
