@@ -7,6 +7,13 @@ export const registerDevice = async (req, res) => {
         res.status(201).json(device);
 
     } catch (error) {
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Device ID already exists"
+            });
+        }
+
         res.status(500).json({
             message: error.message
         });
