@@ -39,3 +39,26 @@ export const getDevices = async (req, res) => {
         });
     }
 };
+
+export const getDeviceById = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+
+        const device = await Device.findOne({
+            device_id: deviceId.trim().toUpperCase()
+        });
+
+        if (!device) {
+            return res.status(404).json({
+                message: "Device not found"
+            });
+        }
+
+        res.status(200).json(device);
+
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch device"
+        });
+    }
+};
