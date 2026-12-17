@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import readingRoutes from "./routes/readingRoutes.js";
+import deviceRoutes from "./routes/deviceRoutes.js";
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/readings", readingRoutes);
+app.use("/api/devices", deviceRoutes);
 
 const PORT = process.env.PORT || 5001;
 const startServer = async () => {
