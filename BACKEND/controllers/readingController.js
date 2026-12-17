@@ -84,3 +84,45 @@ export const getHistoricalReadings = async (req, res) => {
         });
     }
 };
+
+export const getStatistics = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+
+        const stats = await Reading.aggregate([
+            {
+                $match: {
+                    device_id: deviceId
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+
+                    avgTemperature: { $avg: "$temperature" },
+                    maxTemperature: { $max: "$temperature" },
+                    minTemperature: { $min: "$temperature" },
+
+                    avgHumidity: { $avg: "$humidity" },
+                    avgSolarVoltage: { $avg: "$voltage_solar_panel" },
+                    avgBatteryPercentage: { $avg: "$battery_percentage" },
+
+                    totalReadings: { $sum: 1 }
+                }
+            }
+        ]);
+
+        if (stats.length === 0) {
+            return res.status(404).json({
+                message: "No readings found"
+            });
+        }
+
+        res.status(200).json(stats[0]);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
