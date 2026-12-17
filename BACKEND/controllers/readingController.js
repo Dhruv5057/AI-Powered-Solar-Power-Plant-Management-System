@@ -88,12 +88,39 @@ export const getHistoricalReadings = async (req, res) => {
 export const getStatistics = async (req, res) => {
     try {
         const { deviceId } = req.params;
+        const { from, to } = req.query;
+
+            const filter = {
+                device_id: deviceId
+            };
+
+           if (from || to) {
+    if (!from || !to) {
+        return res.status(400).json({
+            message: "Both from and to dates are required"
+        });
+    }
+
+    const startDate = new Date(from);
+    const endDate = new Date(to);
+
+    if (isNaN(startDate.getTime()) ||
+        isNaN(endDate.getTime()) ||
+        startDate >= endDate) {
+        return res.status(400).json({
+            message: "Invalid date range"
+        });
+    }
+
+    filter.slotStart = {
+        $gte: startDate,
+        $lt: endDate
+    };
+}
 
         const stats = await Reading.aggregate([
             {
-                $match: {
-                    device_id: deviceId
-                }
+                $match: filter
             },
             {
                 $group: {
