@@ -54,11 +54,12 @@ export const getDeviceById = async (req, res) => {
             });
         }
 
-        res.status(200).json(device);
+        return res.status(200).json(device);
 
     } catch (error) {
-        res.status(500).json({
-            message: "Failed to fetch device"
+        return res.status(500).json({
+            message: "Failed to fetch device",
+            error: error.message
         });
     }
 };
