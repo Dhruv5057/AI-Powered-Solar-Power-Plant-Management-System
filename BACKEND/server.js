@@ -6,6 +6,7 @@ import readingRoutes from "./routes/readingRoutes.js";
 import deviceRoutes from "./routes/deviceRoutes.js";
 import http from "http";
 import { Server } from "socket.io";
+import { startTelemetrySimulation } from "./scripts/simulator.js";
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ const startServer = async () => {
 
     server.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
+        startTelemetrySimulation(io);
     });
 };
 

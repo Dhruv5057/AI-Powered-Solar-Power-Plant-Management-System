@@ -1,11 +1,6 @@
 import { getSlotStart } from "../helpers/timeSlot.js";
-import dotenv from "dotenv";
-import connectDB from "../config/db.js";
 import Reading from "../models/Readings.js";
 
-dotenv.config();
-
-await connectDB();
 
 const generateReading = () => {
     const timestamp = new Date();
@@ -44,26 +39,31 @@ const generateReading = () => {
     };
 };
 
-setInterval(async () => {
-    try {
-        const reading = generateReading();
-
-        await Reading.findOneAndUpdate(
-            {
-                device_id: reading.device_id,
-                slotStart: reading.slotStart
-            },
-            {
-                $set: reading
-            },
-            {
-                upsert: true
+export const startTelemetrySimulation = (io) => {
+    setInterval(async () => {
+        try {
+            const reading = generateReading();
+            if (io) {
+                io.emit("live_telemetry_update", reading);
             }
-        );
 
-        console.log("Reading saved:", reading);
+            await Reading.findOneAndUpdate(
+                {
+                    device_id: reading.device_id,
+                    slotStart: reading.slotStart
+                },
+                {
+                    $set: reading
+                },
+                {
+                    upsert: true
+                }
+            );
 
-    } catch (error) {
-        console.error("Error saving reading:", error.message);
-    }
-}, 3000);
+            console.log("Reading saved:", reading);
+
+        } catch (error) {
+            console.error("Error saving reading:", error.message);
+        }
+    }, 3000);
+};
