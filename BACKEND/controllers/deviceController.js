@@ -115,3 +115,31 @@ export const updateDevice = async (req, res) => {
         });
     }
 };
+
+export const deleteDevice = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+
+        const device = await Device.findOneAndUpdate(
+            { device_id: deviceId.trim().toUpperCase() },
+            { $set: { is_active: false } },
+            { new: true, runValidators: true }
+        );
+
+        if (!device) {
+            return res.status(404).json({
+                message: "Device not found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Device deactivated successfully",
+            device
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Failed to deactivate device"
+        });
+    }
+};
