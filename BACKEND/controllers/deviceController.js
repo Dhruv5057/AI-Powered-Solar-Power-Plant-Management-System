@@ -63,3 +63,55 @@ export const getDeviceById = async (req, res) => {
         });
     }
 };
+
+export const updateDevice = async (req, res) => {
+    try {
+        const { deviceId } = req.params;
+
+        const allowedUpdates = [
+            "device_name",
+            "location",
+            "installation_date",
+            "capacity_kw",
+            "is_active"
+        ];
+
+        const updates = Object.keys(req.body ?? {});
+
+        const isValidUpdate = updates.every((field) =>
+            allowedUpdates.includes(field)
+        );
+
+        if (!isValidUpdate || updates.length === 0) {
+            return res.status(400).json({
+                message: "Invalid or empty update fields"
+            });
+        }
+
+        const device = await Device.findOneAndUpdate(
+            { device_id: deviceId.trim().toUpperCase() },
+            { $set: req.body },
+            { new: true, runValidators: true }
+        );
+
+        if (!device) {
+            return res.status(404).json({
+                message: "Device not found"
+            });
+        }
+
+        return res.status(200).json(device);
+
+    } catch (error) {
+        if (error.name === "ValidationError" ||
+            error.name === "CastError") {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
+            message: "Failed to update device"
+        });
+    }
+};
