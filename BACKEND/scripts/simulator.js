@@ -39,6 +39,30 @@ const generateReading = () => {
     };
 };
 
+const saveIfNewSlot = async (payload) => {
+
+    const { device_id, slotStart } = payload;
+
+    const exists = await Reading.exists({
+        device_id,
+        slotStart
+    });
+
+    if (exists) {
+        return {
+            saved: false,
+            slotStart
+        };
+    }
+
+    await Reading.create(payload);
+
+    return {
+        saved: true,
+        slotStart
+    };
+};
+
 export const startTelemetrySimulation = (io) => {
     setInterval(async () => {
         try {
@@ -47,20 +71,11 @@ export const startTelemetrySimulation = (io) => {
                 io.emit("live_telemetry_update", reading);
             }
 
-            await Reading.findOneAndUpdate(
-                {
-                    device_id: reading.device_id,
-                    slotStart: reading.slotStart
-                },
-                {
-                    $set: reading
-                },
-                {
-                    upsert: true
-                }
-            );
+            const saveResult = await saveIfNewSlot(reading);
 
-            console.log("Reading saved:", reading);
+            if (saveResult.saved) {
+                console.log("New 15-minute slot saved:", saveResult.slotStart);
+            }
 
         } catch (error) {
             console.error("Error saving reading:", error.message);
