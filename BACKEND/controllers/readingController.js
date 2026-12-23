@@ -2,7 +2,8 @@ import Reading from "../models/Readings.js";
 
 export const getReadings = async (req, res) => {
     try {
-        const readings = await Reading.find();
+        const readings = await Reading.find()
+        .sort({ timestamp: -1 });
         res.status(200).json(readings);
     } catch (error) {
         res.status(500).json({
